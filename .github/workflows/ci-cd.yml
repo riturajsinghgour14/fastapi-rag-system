@@ -12,10 +12,14 @@ permissions:
   contents: read
 
 jobs:
+
   # CI: Install dependencies and test
   test:
     name: Test FastAPI Application
     runs-on: ubuntu-latest
+
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
 
     steps:
       - name: Checkout repository
