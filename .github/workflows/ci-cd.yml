@@ -1,3 +1,4 @@
+
 name: FastAPI RAG CI-CD
 
 on:
@@ -11,9 +12,9 @@ permissions:
   contents: read
 
 jobs:
-
-  # CI: Run Automated Tests
+  # CI: Install dependencies and test
   test:
+    name: Test FastAPI Application
     runs-on: ubuntu-latest
 
     steps:
@@ -28,13 +29,18 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Check Python syntax
+        run: python -m py_compile main.py
 
       - name: Run Pytest
         run: python -m pytest -v
 
   # CD: Build and publish Docker image
   publish:
+    name: Build and Push Docker Image
     needs: test
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -66,5 +72,5 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-            ghcr.io/codewithsaransh/fastapi-rag-application:latest
-            ghcr.io/codewithsaransh/fastapi-rag-application:${{ github.sha }}
+            ghcr.io/riturajsinghgour/fastapi-rag-application:latest
+            ghcr.io/riturajsinghgour/fastapi-rag-application:${{ github.sha }}
